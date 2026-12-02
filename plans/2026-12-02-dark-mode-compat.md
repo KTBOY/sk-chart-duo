@@ -195,9 +195,9 @@ D1–D8 回完后回写本文「当前状态」，标「某日定案」+ 实况�
 | P2 折痕通道 | 已通过（带证据）：pack 改色 / config.fold 覆盖 / 缺省回归三条单测绿；dark 折痕 `rgba(255,255,255,.35)`，合成截图折面不再灰金属 |
 | P3 auto 跟随 | 已通过（带证据，单测层）：auto 解析 dark、change 重建并还原 activeIndex、无 matchMedia 回退 light、destroy/离开 auto 摘监听均绿；无头 emulate 两态截图**未执行**（Edge 无头本次全局失效，见下） |
 | P4 color-scheme 声明 | 已通过（带证据）：light/dark 声明断言绿 + 活 DOM 实测 P2 `color-scheme:dark`、条纹 `#fff@0.3`、新文字色；「自动暗色跳过反色」的无头实测**未执行**，不写「已挡住」 |
-| P5 发布与消费方接线 | 进行中：消费方两行提交 + 六门禁；sk-chart 本地提交；发 0.1.2 与消费方升级均待授权（D7 默认本轮不升级） |
-| P6 文档同步 | 已交付（本地）：README 改动全在 `#region api` 内（auto / color-scheme 语义与边界 / 暗色导出 background / dark AA 口径），AGENTS 目录地图与 M1 定点更新；站点生效随发包 |
-| 消费方 `color-scheme: light` 两行（index.html / tokens.css） | 已交付（本地，未提交）；prettier/eslint/vue-tsc 绿 |
+| P5 发布与消费方接线 | 进行中：消费方 `ef69145` 已提交 + 门禁绿 + cmp 逐字节不变；sk-chart `2cda459` 已提交（README/AGENTS 只提本会话行，并行会话改名行留工作区）；发 0.1.2 与消费方升级均待授权（D7 默认本轮不升级） |
+| P6 文档同步 | 已交付（本地，随 `2cda459`）：README 改动全在 `#region api` 内（auto / color-scheme 语义与边界 / 暗色导出 background / dark AA 口径），AGENTS 目录地图与 M1 定点更新；站点生效随发包 |
+| 消费方 `color-scheme: light` 两行（index.html / tokens.css） | 已通过（带证据）：`ef69145`；lint/type/test/build + cmp 绿，format 见下偏差 |
 
 ### 偏差与取证口径（2026-12-02 实现回写）
 
@@ -205,6 +205,8 @@ D1–D8 回完后回写本文「当前状态」，标「某日定案」+ 实况�
 - **P4「不新增配置项」偏差**：`ThemePack` 增 `scheme?: 'light'|'dark'` 元数据字段（主题包声明，非用户 config 项），供自定义包如实声明色彩能力；scoped 声明仍永远等于解析后实际皮肤，未开任何用户开关。
 - **P1 验收「diff 只含本阶段文件」**：批量放行下 P1–P4 同批实现，`git diff --stat` 含四阶段文件，未按阶段拆提交。
 - **无头截图取证改道**：Edge 无头本次全局静默失败（tiny.html 探针与 `--headless=old` 均 exit 0 无文件），emulate / 强制旗标截图记**未执行/阻塞**。改在活页内用 canvas 把各 SVG 栅格化为 2x PNG（与 `--force-device-scale-factor=2` 同尺度），`analyze2.py` 按 svg 局部坐标复算调制；另把 P2 合成到 `#0F1420` 底目视确认。强制反色结论沿用本会话早前线上站点复现，不冒充实测。
+- **消费方 format:check 全仓红非本次改动**：`prettier --check .` 被并行会话未跟踪的 `docs/superpowers/plans/2026-11-18-studio-workbench-motion.md` 挡红；按纪律不格式化他人文件，改对改动文件 scoped `prettier --check index.html src/styles/tokens.css` 绿，其余门禁全绿。
+- **README/AGENTS 选择性暂存**：两文件含并行会话在途改名行，用「HEAD + 仅本会话编辑」的 blob 走 `update-index --cacheinfo` 暂存，工作区保留他们的行不提；提交后 `git status` 仍见两文件 M 即 theirs 残留。
 
 ### 复现命令（仓库外 scratch）
 
