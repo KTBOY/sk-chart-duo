@@ -516,3 +516,163 @@ describe('FoldBarChart integration', () => {
     });
   });
 });
+
+describe('dark mode compatibility', () => {
+  const PAGE = '#0F1420';
+  const TIP_BG = '#1A2236';
+
+  const rgb = (h: string): number[] => {
+    let s = h.replace('#', '');
+    if (s.length === 3) s = [...s].map((c) => c + c).join('');
+    return [0, 2, 4].map((i) => parseInt(s.slice(i, i + 2), 16));
+  };
+  const lum = (c: number[]) => {
+    const f = (v: number) => {
+      const s = v / 255;
+      return s <= 0.03928 ? s / 12.92 : ((s + 0.055) / 1.055) ** 2.4;
+    };
+    return 0.2126 * f(c[0]) + 0.7152 * f(c[1]) + 0.0722 * f(c[2]);
+  };
+  const contrast = (a: string, b: string) => {
+    const [l1, l2] = [lum(rgb(a)), lum(rgb(b))].sort((x, y) => y - x);
+    return (l1 + 0.05) / (l2 + 0.05);
+  };
+  const over = (fg: string, a: number, bg: string) => {
+    const f = rgb(fg);
+    const b = rgb(bg);
+    return `#${f.map((v, i) => Math.round(b[i] + (v - b[i]) * a).toString(16).padStart(2, '0')).join('')}`;
+  };
+  const styleOf = (el: HTMLElement) => el.querySelector('svg style')!.textContent!;
+  const fillOf = (css: string, cls: string) => css.match(new RegExp(`-${cls}\\{[^}]*fill:(#[0-9A-Fa-f]{6})`))![1];
+
+  function stubMatchMedia(initial: boolean) {
+    const listeners = new Set<(e: { matches: boolean }) => void>();
+    const mql = {
+      matches: initial,
+      media: '(prefers-color-scheme: dark)',
+      addEventListener: (_type: string, fn: (e: { matches: boolean }) => void) => listeners.add(fn),
+      removeEventListener: (_type: string, fn: (e: { matches: boolean }) => void) =>
+        listeners.delete(fn),
+    };
+    vi.stubGlobal('matchMedia', vi.fn(() => mql));
+    return {
+      listeners,
+      set(matches: boolean) {
+        mql.matches = matches;
+        listeners.forEach((fn) => fn({ matches }));
+      },
+    };
+  }
+
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
+
+  it('dark preset stripes stay perceivable on the bar body', () => {
+    const el = host();
+    const chart = new FoldBarChart(el, { data: DATA, theme: 'dark' });
+    const line = el.querySelector('pattern rect[fill-opacity]')!;
+    expect(line.getAttribute('fill')).toBe('#fff');
+    expect(Number(line.getAttribute('fill-opacity'))).toBeGreaterThanOrEqual(0.3);
+    // composite over the darkest and lightest stop of the dark bar ramp
+    expect(contrast(over('#fff', 0.3, '#111B3A'), '#111B3A')).toBeGreaterThanOrEqual(1.35);
+    expect(contrast(over('#fff', 0.3, '#5B8CFF'), '#5B8CFF')).toBeGreaterThanOrEqual(1.35);
+    chart.destroy();
+  });
+
+  it('dark preset text meets WCAG AA on a dark page', () => {
+    const el = host();
+    const chart = new FoldBarChart(el, { data: DATA, theme: 'dark' });
+    const css = styleOf(el);
+    expect(contrast(fillOf(css, 'lbl'), PAGE)).toBeGreaterThanOrEqual(4.5);
+    expect(contrast(fillOf(css, 'num'), PAGE)).toBeGreaterThanOrEqual(4.5);
+    expect(contrast(fillOf(css, 'axis'), PAGE)).toBeGreaterThanOrEqual(4.5);
+    const soft = css.match(/-s\{fill:(#[0-9A-Fa-f]{6})/)![1];
+    expect(contrast(soft, TIP_BG)).toBeGreaterThanOrEqual(4.5);
+    chart.destroy();
+  });
+
+  it('light default crease stroke is unchanged', () => {
+    const el = host();
+    const chart = new FoldBarChart(el, { data: DATA });
+    const crease = el.querySelector('path[stroke]')!;
+    expect(crease.getAttribute('stroke')).toBe('rgba(255,255,255,.85)');
+    expect(crease.getAttribute('stroke-width')).toBe('1.2');
+    chart.destroy();
+  });
+
+  it('pack creaseStroke reaches the crease path', () => {
+    const el = host();
+    const chart = new FoldBarChart(el, { data: DATA, theme: 'dark' });
+    expect(el.querySelector('path[stroke]')!.getAttribute('stroke')).toBe('rgba(255,255,255,.35)');
+    chart.destroy();
+  });
+
+  it('config.fold wins over pack creaseStroke', () => {
+    const el = host();
+    const chart = new FoldBarChart(el, {
+      data: DATA,
+      theme: 'dark',
+      fold: { creaseColor: '#123456', creaseWidth: 3 },
+    });
+    const crease = el.querySelector('path[stroke]')!;
+    expect(crease.getAttribute('stroke')).toBe('#123456');
+    expect(crease.getAttribute('stroke-width')).toBe('3');
+    chart.destroy();
+  });
+
+  it('color-scheme declaration follows the resolved theme', () => {
+    const light = host();
+    const dark = host();
+    const a = new FoldBarChart(light, { data: DATA });
+    const b = new FoldBarChart(dark, { data: DATA, theme: 'dark' });
+    expect(styleOf(light)).toContain('color-scheme:light');
+    expect(styleOf(dark)).toContain('color-scheme:dark');
+    a.destroy();
+    b.destroy();
+  });
+
+  it('auto resolves dark when the OS is dark', () => {
+    stubMatchMedia(true);
+    const el = host();
+    const chart = new FoldBarChart(el, { data: DATA, theme: 'auto' });
+    expect(styleOf(el)).toContain('fill:#F1F5FC');
+    expect(styleOf(el)).toContain('color-scheme:dark');
+    chart.destroy();
+  });
+
+  it('auto follows OS changes and restores the active column', () => {
+    const os = stubMatchMedia(false);
+    const el = host();
+    const chart = new FoldBarChart(el, { data: DATA, theme: 'auto' });
+    chart.setActive(1);
+    os.set(true);
+    expect(styleOf(el)).toContain('color-scheme:dark');
+    expect(chart.activeIndex).toBe(1);
+    os.set(false);
+    expect(styleOf(el)).toContain('color-scheme:light');
+    expect(chart.activeIndex).toBe(1);
+    chart.destroy();
+  });
+
+  it('auto without matchMedia falls back to light', () => {
+    vi.stubGlobal('matchMedia', undefined);
+    const el = host();
+    const chart = new FoldBarChart(el, { data: DATA, theme: 'auto' });
+    expect(styleOf(el)).toContain('color-scheme:light');
+    chart.destroy();
+  });
+
+  it('destroy and leaving auto both drop the OS listener', () => {
+    const os = stubMatchMedia(false);
+    const el = host();
+    const chart = new FoldBarChart(el, { data: DATA, theme: 'auto' });
+    expect(os.listeners.size).toBe(1);
+    chart.update({ theme: 'light' });
+    expect(os.listeners.size).toBe(0);
+    chart.update({ theme: 'auto' });
+    expect(os.listeners.size).toBe(1);
+    chart.destroy();
+    expect(os.listeners.size).toBe(0);
+  });
+});

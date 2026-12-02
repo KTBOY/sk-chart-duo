@@ -11,6 +11,8 @@ export interface ThemePack {
   style?: FoldBarStyleConfig;
   tokens?: DeepPartialTokens;
   formats?: ThemeFormats;
+  /** Declared color capability; drives the scoped `color-scheme` so auto-dark skips adapted charts. */
+  scheme?: 'light' | 'dark';
 }
 
 /** Runtime type guard: pack keys are disjoint from DeepPartialTokens keys. */
@@ -63,7 +65,10 @@ const DARK_STYLE: FoldBarStyleConfig = {
     [0.55, 'rgba(255,255,255,.10)'],
     [1, 'rgba(255,255,255,0)'],
   ],
-  stripePattern: { lineColor: '#6E86B8', lineOpacity: 0.16 },
+  // 0.16 的旧值合成对比度仅 CR 1.13（柱顶 1.03），斜纹在暗底上不可感知；
+  // 白纹 0.30 沿用 light 的"白纸 lined paper"语言但降强度，柱体两端 CR 1.45 / 2.68 全程可见
+  stripePattern: { lineColor: '#fff', lineOpacity: 0.3 },
+  creaseStroke: { color: 'rgba(255,255,255,.35)' },
   washGradient: [
     [0, 'rgba(96,146,255,0)'],
     [0.55, 'rgba(96,146,255,.24)'],
@@ -82,18 +87,18 @@ const DARK_STYLE: FoldBarStyleConfig = {
 
 const DARK_TOKENS: DeepPartialTokens = {
   title: { fill: '#F1F5FC' },
-  axis: { fill: '#5D6880' },
-  label: { fill: '#4E5871', activeFill: '#F1F5FC' },
-  number: { fill: '#566179', activeFill: '#FFFFFF' },
+  axis: { fill: '#8B96AF' },
+  label: { fill: '#9AA6C0', activeFill: '#F1F5FC' },
+  number: { fill: '#A6B1C9', activeFill: '#FFFFFF' },
   grid: { stroke: '#222C42' },
   tooltip: {
     bg: '#1A2236',
     stroke: 'rgba(255,255,255,.10)',
     fill: '#93A0BC',
     strongFill: '#FFFFFF',
-    softFill: '#46536F',
+    softFill: '#828EAA',
   },
 };
 
 registerTheme('light', {});
-registerTheme('dark', { style: DARK_STYLE, tokens: DARK_TOKENS });
+registerTheme('dark', { style: DARK_STYLE, tokens: DARK_TOKENS, scheme: 'dark' });

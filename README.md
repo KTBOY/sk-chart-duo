@@ -82,7 +82,7 @@ npm run dev      # Vite，打开 examples/
 | `stair` | `{ bottomOffset?, topOffset? }` | `30` / `74` | 柱顶阶梯锚点（value=0 与 max 的柱顶位置） |
 | `scale.exponent` | `number` | `1` | 高度映射幂次；`2` 还原折纸漏斗轮廓 |
 | `fold.run` | `number` | `20` | 折面水平跨度 |
-| `fold.creaseColor/Width` | — | 白 / `1.2` | 折痕高光 |
+| `fold.creaseColor/Width` | — | `style.creaseStroke`（light 为白 / `1.2`） | 折痕高光；显式传入优先于主题通道 |
 | `axis.ticks` | `number[]` | 自动（nice） | y 轴刻度值；位置按 `barTopOf` 真实映射 |
 | `axis.tickFormat` | `(v) => string` | `v => v+'k'` | 刻度文案 |
 | `xAxis.labelFormat` | `(d, i, data) => string` | xField 值 | 顶部类目行文案 |
@@ -96,7 +96,7 @@ npm run dev      # Vite，打开 examples/
 | `state.defaultActive` | `number` | 最后一列 | 闲置高亮列 |
 | `title` | `{ text?, x?, y? }` | 无标题 | 左上标题 |
 | `style` | `FoldBarStyleConfig` | 原稿配色 | 条纹/渐变/pill/阴影/渐隐等全部可换肤；`stripePattern.enabled`、`pill.enabled`、`washEnabled`、`fadeMask.enabled` 可逐项关闭装饰，得到干净的普通柱状图观感 |
-| `theme` | `'light' \| 'dark' \| ThemePack \| DeepPartialTokens` | 原稿外观（等价 `'light'`） | 预设名 / 内联主题包 / 旧版字体 token 局部，三种形态均可 |
+| `theme` | `'light' \| 'dark' \| 'auto' \| ThemePack \| DeepPartialTokens` | 原稿外观（等价 `'light'`） | 预设名 / 自动跟随 / 内联主题包 / 旧版字体 token 局部，四种形态均可 |
 
 SVG 本身透明、不画背景，底色由宿主页面控制（白底卡片或深色背景均可）。
 
@@ -114,11 +114,15 @@ registerTheme('brand', {
 });
 
 new FoldBarChart(el, { data, theme: 'dark' });            // 内置预设
+new FoldBarChart(el, { data, theme: 'auto' });            // 跟随系统 prefers-color-scheme
 new FoldBarChart(el, { data, theme: 'brand' });           // 自定义预设
 new FoldBarChart(el, { data, theme: { tokens: { ... } } }); // 内联主题包
 ```
 
-- 内置 `light`（原稿折纸皮肤）与 `dark` 两个预设
+- 内置 `light`（原稿折纸皮肤）与 `dark` 两个预设；`dark` 的条纹/文字按 WCAG AA 调校（小字 ≥4.5:1，条纹在柱体两端合成对比度 ≥1.45）
+- `theme: 'auto'` 为 opt-in：按 `matchMedia('(prefers-color-scheme: dark)')` 解析为 light/dark，并订阅系统切换全量重建；重建后还原 `activeIndex`（hover 态不还原）；无 `matchMedia` 的环境（SSR 等）回退 light 且不订阅。不传 `theme` 时行为与旧版一致，不会自动变暗
+- 每个皮肤在 scoped CSS 里声明与实际渲染一致的 `color-scheme`（light/dark，主题包可用 `scheme` 字段声明）：浏览器自动暗色会跳过已声明 dark 的图表；**挡不住**强制暗色旗标与扩展类反色，那类环境需宿主把图表容器加入白名单
+- 暗色宿主上导出 PNG 建议传 `background`（如 `chart.download({ background: '#0F1420' })`），缺省透明底在浅色查看器里会显得发白
 - 解析顺序：内置默认 → 主题包 → config 显式字段（`style`、对象形态 `theme`、`valueFormat`、`axis.tickFormat`），后者优先
 - 旧写法 `theme: { number: { fontSize: 22 } }`（直接传 token 局部）完全兼容
 - 未知预设名回退默认并 `console.warn`

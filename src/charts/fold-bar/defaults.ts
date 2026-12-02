@@ -59,6 +59,7 @@ export interface FoldBarOptions {
   title: { text: string; x: number; y: number };
   style: ResolvedFoldBarStyle;
   tokens: FoldBarThemeTokens;
+  colorScheme: 'light' | 'dark';
 }
 
 /** Default header value formatter, matching the prototype's `65.2k` labels. */
@@ -100,16 +101,26 @@ export function niceScale(maxValue: number, targetCount = 5): NiceScale {
   return { axisMax, step, ticks: ascending.slice(-targetCount).reverse() };
 }
 
-/** Maps config.theme (preset name | inline pack | legacy tokens partial) to merge layers. */
-function resolveThemeRef(theme?: ThemeRef): { pack?: ThemePack; userTokens?: DeepPartialTokens } {
-  if (!theme) return {};
+/** Maps config.theme (preset name | 'auto' | inline pack | legacy tokens partial) to merge layers. */
+function resolveThemeRef(theme?: ThemeRef): {
+  pack?: ThemePack;
+  userTokens?: DeepPartialTokens;
+  scheme: 'light' | 'dark';
+} {
+  if (!theme) return { scheme: 'light' };
   if (typeof theme === 'string') {
-    const pack = getTheme(theme);
+    const name = theme === 'auto' ? (prefersDark() ? 'dark' : 'light') : theme;
+    const pack = getTheme(name);
     if (!pack) console.warn(`sk-chart: unknown theme "${theme}"; falling back to defaults`);
-    return { pack: pack ?? {} };
+    return { pack: pack ?? {}, scheme: pack?.scheme ?? 'light' };
   }
-  if (isThemePack(theme)) return { pack: theme };
-  return { userTokens: theme };
+  if (isThemePack(theme)) return { pack: theme, scheme: theme.scheme ?? 'light' };
+  return { userTokens: theme, scheme: 'light' };
+}
+
+/** 'auto' follows the OS; environments without matchMedia (SSR) fall back to light. */
+function prefersDark(): boolean {
+  return typeof matchMedia === 'function' && matchMedia('(prefers-color-scheme: dark)').matches;
 }
 
 export function resolveOptions(config: FoldBarChartConfig): FoldBarOptions {
@@ -128,8 +139,9 @@ export function resolveOptions(config: FoldBarChartConfig): FoldBarOptions {
     Math.max(requestedActive, -1),
     Math.max(0, config.data.length - 1),
   );
-  const { pack, userTokens } = resolveThemeRef(config.theme);
+  const { pack, userTokens, scheme } = resolveThemeRef(config.theme);
   const tokens = resolveTokens(mergeTokens(pack?.tokens, userTokens));
+  const style = resolveStyle(config.style, pack?.style);
   const nice = niceScale(maxValue);
   const ticks = config.axis?.ticks ?? nice.ticks;
   const domainMax = Math.max(nice.axisMax, maxValue, ...ticks);
@@ -158,8 +170,8 @@ export function resolveOptions(config: FoldBarChartConfig): FoldBarOptions {
     scale: { exponent },
     fold: {
       run: config.fold?.run ?? 20,
-      creaseColor: config.fold?.creaseColor ?? 'rgba(255,255,255,.85)',
-      creaseWidth: config.fold?.creaseWidth ?? 1.2,
+      creaseColor: config.fold?.creaseColor ?? style.creaseStroke.color,
+      creaseWidth: config.fold?.creaseWidth ?? style.creaseStroke.width,
     },
     axis: {
       ticks,
@@ -195,8 +207,9 @@ export function resolveOptions(config: FoldBarChartConfig): FoldBarOptions {
       x: config.title?.x ?? 36,
       y: config.title?.y ?? 52,
     },
-    style: resolveStyle(config.style, pack?.style),
+    style,
     tokens,
+    colorScheme: scheme,
   };
 }
 

@@ -30,7 +30,7 @@ export function renderFoldBar(uid: string, model: FoldBarModel): FoldBarRenderRe
   });
 
   const styleEl = createSvgElement('style');
-  styleEl.textContent = buildScopedCss(uid, tokens);
+  styleEl.textContent = buildScopedCss(uid, tokens, options.colorScheme);
   svg.appendChild(styleEl);
 
   svg.appendChild(

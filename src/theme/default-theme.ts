@@ -12,6 +12,7 @@ export interface ResolvedFoldBarStyle {
   barGradientNormal: GradientStop[];
   foldGradient: GradientStop[];
   creaseGradient: GradientStop[];
+  creaseStroke: { color: string; width: number };
   washTop: number;
   washGradient: GradientStop[];
   washEnabled: boolean;
@@ -92,6 +93,7 @@ const DEFAULT_STYLE: ResolvedFoldBarStyle = {
     [0.55, 'rgba(255,255,255,.18)'],
     [1, 'rgba(255,255,255,0)'],
   ],
+  creaseStroke: { color: 'rgba(255,255,255,.85)', width: 1.2 },
   washTop: 115,
   washGradient: [
     [0, 'rgba(222,240,254,0)'],
@@ -157,6 +159,7 @@ export function mergeStyleConfigs(
     ...top,
     stripePattern: { ...base.stripePattern, ...top.stripePattern },
     barGradient: { ...base.barGradient, ...top.barGradient },
+    creaseStroke: { ...base.creaseStroke, ...top.creaseStroke },
     pill: {
       ...base.pill,
       ...top.pill,
@@ -180,6 +183,7 @@ export function resolveStyle(
     barGradientNormal: merged.barGradient?.normal ?? DEFAULT_STYLE.barGradientNormal,
     foldGradient: merged.foldGradient ?? DEFAULT_STYLE.foldGradient,
     creaseGradient: merged.creaseGradient ?? DEFAULT_STYLE.creaseGradient,
+    creaseStroke: { ...DEFAULT_STYLE.creaseStroke, ...merged.creaseStroke },
     washTop: merged.washTop ?? DEFAULT_STYLE.washTop,
     washGradient: merged.washGradient ?? DEFAULT_STYLE.washGradient,
     washEnabled: merged.washEnabled ?? true,
@@ -240,10 +244,14 @@ export function resolveTokens(theme?: DeepPartialTokens): FoldBarThemeTokens {
 }
 
 /** Scoped stylesheet embedded inside each chart's SVG, isolating instances from each other. */
-export function buildScopedCss(uid: string, tokens: FoldBarThemeTokens): string {
+export function buildScopedCss(
+  uid: string,
+  tokens: FoldBarThemeTokens,
+  scheme: 'light' | 'dark' = 'light',
+): string {
   const c = (name: string) => `.${uid}-${name}`;
   return [
-    `${c('root')}{display:block;width:100%;height:auto;font-family:${tokens.fontFamily}}`,
+    `${c('root')}{display:block;width:100%;height:auto;font-family:${tokens.fontFamily};color-scheme:${scheme}}`,
     `${c('title')}{font-size:${tokens.title.fontSize}px;font-weight:${tokens.title.fontWeight};fill:${tokens.title.fill};letter-spacing:${tokens.title.letterSpacing}}`,
     `${c('axis')}{font-size:${tokens.axis.fontSize}px;font-weight:${tokens.axis.fontWeight};fill:${tokens.axis.fill};font-variant-numeric:tabular-nums}`,
     `${c('lbl')}{font-size:${tokens.label.fontSize}px;font-weight:${tokens.label.fontWeight};fill:${tokens.label.fill};transition:fill .3s ease}`,

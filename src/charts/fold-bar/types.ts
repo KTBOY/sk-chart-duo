@@ -146,6 +146,8 @@ export interface FoldBarStyleConfig {
   barGradient?: { active?: GradientStop[]; normal?: GradientStop[] };
   foldGradient?: GradientStop[];
   creaseGradient?: GradientStop[];
+  /** Specular crease stroke; `config.fold.creaseColor/Width` still wins over this. */
+  creaseStroke?: Partial<{ color: string; width: number }>;
   washTop?: number;
   washGradient?: GradientStop[];
   /** Renders the active-column wash backdrop. Default true. */
@@ -160,7 +162,7 @@ export interface FoldBarStyleConfig {
   labelXOffset?: number;
 }
 
-/** Preset name ('light' | 'dark' | registered), an inline pack, or a legacy tokens partial. */
+/** Preset name ('light' | 'dark' | 'auto' | registered), an inline pack, or a legacy tokens partial. */
 export type ThemeRef = string | ThemePack | DeepPartialTokens;
 
 export interface FoldBarChartConfig extends BaseConfig {
