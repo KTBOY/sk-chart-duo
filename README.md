@@ -1,4 +1,4 @@
-# sk-chart
+# sk-chart-duo
 
 [![npm version](https://img.shields.io/npm/v/sk-chart-duo.svg)](https://www.npmjs.com/package/sk-chart-duo)
 [![license: GPL-3.0-only](https://img.shields.io/badge/license-GPL--3.0--only-blue.svg)](./LICENSE)
@@ -29,7 +29,7 @@ A lightweight, SVG-first chart library with handcrafted visual styles.
 npm install sk-chart-duo
 ```
 
-> npm 包名为 `sk-chart-duo`（`sk-chart` 已被 npm 相似度校验判定与既有包 `skchart` 冲突，无法使用），仓库名仍是 `sk-chart`。
+> npm 包名与 GitHub 仓库名均为 `sk-chart-duo`：`sk-chart` 归一化后与既有包 `skchart` 同名，被 npm 相似度校验拦截而改名；旧仓库地址由 GitHub 重定向。
 
 或直接引入构建产物（`dist/index.js` ESM / `dist/index.cjs` CJS）。
 

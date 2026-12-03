@@ -2,9 +2,9 @@
 
 ## 项目定位
 
-sk-chart：轻量 SVG 优先图表库。首版提供 **FoldBarChart**（折纸漏斗柱状图），G2Plot 风格 API，零依赖。
+sk-chart-duo：轻量 SVG 优先图表库。首版提供 **FoldBarChart**（折纸漏斗柱状图），G2Plot 风格 API，零依赖。
 
-> npm 包名为 **`sk-chart-duo`**（`sk-chart` 归一化后与既有包 `skchart` 同名，被 npm 相似度校验拦截），仓库名仍为 `sk-chart`。
+> npm 包名与 GitHub 仓库名均为 **`sk-chart-duo`**（原名 `sk-chart`：归一化后与既有包 `skchart` 同名，被 npm 相似度校验拦截而改名；旧仓库地址由 GitHub 重定向）。本地目录名仍是 `sk-chart`。
 
 ## 目录地图
 
