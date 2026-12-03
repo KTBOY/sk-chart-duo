@@ -24,6 +24,12 @@
     padding:6px 6px 0;overflow:hidden;
   }
   .card.flat{padding:18px 22px 16px}
+  .card.dark{
+    background:linear-gradient(180deg,#0E1424 0%,#0A0F1B 100%);
+    border-color:rgba(255,255,255,.06);
+    box-shadow:0 30px 70px -30px rgba(0,0,0,.65), 0 2px 6px rgba(0,0,0,.35);
+  }
+  .card.dark .note{color:#5D6884}
   .toolbar{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px}
   button{
     border:1px solid #E7E9EE;background:#fff;color:#39414E;
@@ -58,7 +64,8 @@
         实例 1：原稿数据 + <code>scale.exponent: 2</code> + <code>defaultActive: 2</code>，用于与
         payments-fold-chart.html 效果 3 视觉对照（折痕按高差斜率自适应，见 README）。<br>
         实例 2：7 条数据 + 线性映射 + 自定义配色，验证参数化。悬停 / 点击 / 方向键均可交互。<br>
-        实例 3：完整 X 轴 —— 基线 + 刻度线 + 底部语义行（阶段 / 转化率）+ X 轴标题。
+        实例 3：完整 X 轴 —— 基线 + 刻度线 + 底部语义行（阶段 / 转化率）+ X 轴标题。<br>
+        实例 4：<code>theme: 'dark'</code> 内置暗色预设，柱体 / 折痕 / 纹样 / 轴 / tooltip 整体切换。
       </p>
     </header>
 
@@ -92,6 +99,14 @@
       </button>
       <div id="chart-3"></div>
       <p class="note">X 轴示例：<code>showLine</code> + <code>showTick</code> + <code>bottomLabels</code> + <code>title</code>，底部留白自动扩高。</p>
+    </section>
+
+    <section class="card flat dark">
+      <button class="icon-btn" id="btn-export-4" type="button" aria-label="导出实例 4 为 PNG" title="导出 PNG">
+        <svg viewBox="0 0 16 16" fill="none" stroke="#FFFFFF" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 2.5v7m0 0L5.2 6.7M8 9.5l2.8-2.8M3 13h10"/></svg>
+      </button>
+      <div id="chart-4"></div>
+      <p class="note">实例 4：<code>theme: 'dark'</code> —— 暗色 token 全链路生效（柱体渐变 / 折痕高光 / 斜纹 / 坐标轴 / tooltip），画布透明，由深色卡片提供底色。</p>
     </section>
 
     <section class="card flat">

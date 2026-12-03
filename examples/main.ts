@@ -148,10 +148,21 @@ const chart3 = new FoldBarChart('#chart-3', {
   },
 });
 
+// Instance 4 — built-in dark preset; page card mirrors the dark canvas.
+const chart4 = new FoldBarChart('#chart-4', {
+  data: WEEK,
+  title: { text: '一周活跃 · 暗夜' },
+  ariaLabel: '一周活跃柱状图（暗夜模式）',
+  tooltip: { formatter: weekFormatter },
+  theme: 'dark',
+  xAxis: { showLine: true, showTick: true },
+});
+
 for (const [name, chart] of [
   ['实例1', chart1],
   ['实例2', chart2],
   ['实例3', chart3],
+  ['实例4', chart4],
 ] as const) {
   chart.on('column:enter', (p) => log(`${name} column:enter #${p.index} ${p.datum.label}`));
   chart.on('column:click', (p) =>
@@ -242,3 +253,4 @@ function bindExport(buttonId: string, name: string, getChart: () => FoldBarChart
 bindExport('btn-export-1', '实例1', () => chart1);
 bindExport('btn-export-2', '实例2', () => chart2);
 bindExport('btn-export-3', '实例3', () => chart3);
+bindExport('btn-export-4', '实例4', () => chart4);
