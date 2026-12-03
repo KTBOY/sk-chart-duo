@@ -1,6 +1,6 @@
 {
   "name": "sk-chart-duo",
-  "version": "0.1.1",
+  "version": "0.2.0",
   "description": "A lightweight, SVG-first chart library with handcrafted visual styles.",
   "type": "module",
   "main": "./dist/index.cjs",
